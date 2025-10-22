@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart AC Control</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .remote-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+        }
+
+        /* Status Card */
+        .status-card {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .status-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .status-label {
+            font-size: 11px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .status-value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .status-value.on {
+            color: #2ecc71;
+        }
+
+        .status-value.off {
+            color: #e74c3c;
+        }
+
+        /* Connection Status */
+        .connection-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.connected {
+            background: #2ecc71;
+        }
+
+        .status-indicator.disconnected {
+            background: #e74c3c;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Command Stats */
+        .stats-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .stat-box {
+            flex: 1;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .stat-number {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            opacity: 0.8;
+        }
+
+        /* Power Button */
+        .power-section {
+            margin-bottom: 25px;
+        }
+
+        .power-btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 20px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .power-btn.on {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .power-btn.off {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(149, 165, 166, 0.3);
+        }
+
+        .power-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .power-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Control Sections */
+        .control-section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .button-grid.three-col {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .control-btn {
+            padding: 12px;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .control-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Temperature Control */
+        .temp-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 15px;
+            background: #ecf0f1;
+            border-radius: 12px;
+        }
+
+        .temp-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(39, 174, 96, 0.3);
+        }
+
+        .temp-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 15px rgba(39, 174, 96, 0.5);
+        }
+
+        .temp-display {
+            font-size: 36px;
+            font-weight: bold;
+            color: #2c3e50;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        /* Swing Button */
+        .swing-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .swing-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.4);
+        }
+
+        /* Disabled State */
+        .disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        /* Message Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: none;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success {
+            border-left: 4px solid #2ecc71;
+        }
+
+        .toast.error {
+            border-left: 4px solid #e74c3c;
+        }
+
+        .toast-message {
+            font-size: 14px;
+            color: #2c3e50;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            color: white;
+            font-size: 12px;
+            margin-top: 20px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌡️ Smart AC Control</h1>
+            <p>MQTT Real-time Control System</p>
+        </div>
+
+        <!-- Status Card -->
+        <div class="remote-card status-card">
+            <div class="connection-status">
+                <div class="status-indicator connected" id="connectionIndicator"></div>
+                <span>Connected to Server</span>
+            </div>
+
+            <div class="status-grid">
+                <div class="status-item">
+                    <div class="status-label">Power</div>
+                    <div class="status-value" id="powerStatus">OFF</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">Mode</div>
+                    <div class="status-value" id="modeStatus">-</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">Temperature</div>
+                    <div class="status-value" id="tempStatus">24°C</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">Fan Speed</div>
+                    <div class="status-value" id="fanStatus">Medium</div>
+                </div>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="stat-number" id="statSent">0</div>
+                    <div class="stat-label">Sent</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="statDone">0</div>
+                    <div class="stat-label">Done</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="statFailed">0</div>
+                    <div class="stat-label">Failed</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Card -->
+        <div class="remote-card">
+            <!-- Power Control -->
+            <div class="power-section">
+                <button class="power-btn off" id="powerBtn" onclick="togglePower()">
+                    <span id="powerBtnText">Power Off</span>
+                </button>
+            </div>
+
+            <!-- Mode Control -->
+            <div class="control-section" id="modeSection">
+                <div class="section-title">Mode Selection</div>
+                <div class="button-grid three-col">
+                    <button class="control-btn" onclick="setMode('Cooling')">❄️ Cooling</button>
+                    <button class="control-btn" onclick="setMode('Dry')">💧 Dry</button>
+                    <button class="control-btn" onclick="setMode('Jet Mode')">🚀 Jet</button>
+                </div>
+            </div>
+
+            <!-- Temperature Control -->
+            <div class="control-section" id="tempSection">
+                <div class="section-title">Temperature (Cooling Only)</div>
+                <div class="temp-control">
+                    <button class="temp-btn" onclick="changeTemp(-1)">−</button>
+                    <div class="temp-display" id="tempDisplay">24°C</div>
+                    <button class="temp-btn" onclick="changeTemp(1)">+</button>
+                </div>
+            </div>
+
+            <!-- Fan Speed Control -->
+            <div class="control-section" id="fanSection">
+                <div class="section-title">Fan Speed</div>
+                <div class="button-grid">
+                    <button class="control-btn" onclick="setFanSpeed('Low')">🌬️ Low</button>
+                    <button class="control-btn" onclick="setFanSpeed('Medium')">💨 Medium</button>
+                    <button class="control-btn" onclick="setFanSpeed('High')">🌪️ High</button>
+                    <button class="control-btn" onclick="setFanSpeed('Turbo')">⚡ Turbo</button>
+                </div>
+            </div>
+
+            <!-- Swing Control -->
+            <div class="control-section">
+                <button class="swing-btn" onclick="toggleSwing()">
+                    🔄 Toggle Swing
+                </button>
+            </div>
+        </div>
+
+        <div class="footer">
+            Powered by Flask + MQTT | Real-time Communication
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <div class="toast-message" id="toastMessage"></div>
+    </div>
+
+    <script>
+        let currentState = {
+            power: 'OFF',
+            mode: null,
+            temp: 24,
+            fan_speed: 'Medium',
+            jet_mode: 'OFF',
+            swing: 'OFF',
+            last_cooling_temp: 24,
+            last_cooling_fan: 'Medium'
+        };
+
+        let commandStats = {
+            sent: 0,
+            done: 0,
+            failed: 0
+        };
+
+        // Initialize
+        window.onload = function() {
+            fetchCurrentState();
+            setInterval(fetchCurrentState, 5000); // Poll every 5 seconds
+        };
+
+        async function fetchCurrentState() {
+            try {
+                const response = await fetch('/status');
+                const data = await response.json();
+
+                if (data.current_state) {
+                    currentState = data.current_state;
+                    commandStats = data.command_stats || commandStats;
+                    updateUI();
+                    updateConnectionStatus(true);
+                }
+            } catch (error) {
+                console.error('Error fetching state:', error);
+                updateConnectionStatus(false);
+            }
+        }
+
+        function updateUI() {
+            // Update power button
+            const powerBtn = document.getElementById('powerBtn');
+            if (currentState.power === 'ON') {
+                powerBtn.classList.remove('off');
+                powerBtn.classList.add('on');
+                powerBtn.textContent = '⏻ POWER ON';
+            } else {
+                powerBtn.classList.remove('on');
+                powerBtn.classList.add('off');
+                powerBtn.textContent = '⏻ POWER OFF';
+            }
+
+            // Update status display - FIX ID
+            document.getElementById('powerStatus').textContent = currentState.power;
+            document.getElementById('powerStatus').className = `status-value ${currentState.power.toLowerCase()}`;
+            document.getElementById('modeStatus').textContent = currentState.mode || 'None';
+            document.getElementById('tempStatus').textContent = currentState.temp ? `${currentState.temp}°C` : 'N/A';
+            document.getElementById('fanStatus').textContent = currentState.fan_speed || 'N/A';
+
+            // Update command stats
+            document.getElementById('statSent').textContent = commandStats.sent;
+            document.getElementById('statDone').textContent = commandStats.done;
+            document.getElementById('statFailed').textContent = commandStats.failed;
+
+            // Update temperature display
+            document.getElementById('tempDisplay').textContent = currentState.temp ? `${currentState.temp}°C` : 'N/A';
+
+            // Enable/disable controls based on power state
+            const isOff = currentState.power === 'OFF';
+            document.getElementById('modeSection').classList.toggle('disabled', isOff);
+            document.getElementById('tempSection').classList.toggle('disabled', isOff || currentState.mode !== 'Cooling');
+            document.getElementById('fanSection').classList.toggle('disabled', isOff || currentState.mode === 'Jet Mode');
+        }
+
+        function updateConnectionStatus(connected) {
+            const indicator = document.getElementById('connectionIndicator');
+            if (connected) {
+                indicator.classList.remove('disconnected');
+                indicator.classList.add('connected');
+            } else {
+                indicator.classList.remove('connected');
+                indicator.classList.add('disconnected');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+
+            toast.className = `toast ${type}`;
+            toastMessage.textContent = message;
+            toast.style.display = 'block';
+
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        async function sendCommand(type, value) {
+            try {
+                // 1. OPTIMISTIC UPDATE - Update UI immediately
+                const previousState = {...currentState};
+
+                if (type === 'power') {
+                    currentState.power = value;
+                    if (value === 'OFF') {
+                        currentState.mode = null;
+                        currentState.jet_mode = 'OFF';
+                        currentState.swing = 'OFF';
+                    } else {
+                        currentState.mode = 'Cooling';
+                        currentState.temp = currentState.last_cooling_temp || 24;
+                        currentState.fan_speed = currentState.last_cooling_fan || 'Medium';
+                    }
+                } else if (type === 'mode') {
+                    currentState.power = 'ON';
+                    currentState.mode = value;
+                    if (value === 'Jet Mode') {
+                        currentState.jet_mode = 'ON';
+                        currentState.fan_speed = 'Max';
+                        currentState.temp = null;
+                    } else if (value === 'Dry') {
+                        currentState.jet_mode = 'OFF';
+                        currentState.temp = null;
+                        currentState.fan_speed = 'Medium';
+                    } else if (value === 'Cooling') {
+                        currentState.jet_mode = 'OFF';
+                        currentState.temp = currentState.last_cooling_temp || 24;
+                        currentState.fan_speed = currentState.last_cooling_fan || 'Medium';
+                    }
+                } else if (type === 'temp') {
+                    currentState.temp = value;
+                } else if (type === 'fan_speed') {
+                    currentState.fan_speed = value;
+                } else if (type === 'swing') {
+                    currentState.swing = currentState.swing === 'ON' ? 'OFF' : 'ON';
+                }
+
+                // Update UI immediately
+                updateUI();
+
+                // 2. Send to backend
+                const response = await fetch('/control', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ type: type, value: value })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast(data.message || 'Command sent!', 'success');
+
+                    // Sync with server state if provided
+                    if (data.state) {
+                        currentState = data.state;
+                        updateUI();
+                    }
+                } else {
+                    showToast(data.error || 'Command failed', 'error');
+
+                    // Rollback on error
+                    currentState = previousState;
+                    updateUI();
+                }
+            } catch (error) {
+                showToast('Network error: ' + error.message, 'error');
+                updateConnectionStatus(false);
+
+                // Fetch fresh state on error
+                await fetchCurrentState();
+            }
+        }
+
+        function togglePower() {
+            const newState = currentState.power === 'ON' ? 'OFF' : 'ON';
+            sendCommand('power', newState);
+        }
+
+        function setMode(mode) {
+            sendCommand('mode', mode);
+        }
+
+        function changeTemp(delta) {
+            if (currentState.mode !== 'Cooling') {
+                showToast('Temperature can only be adjusted in Cooling mode', 'error');
+                return;
+            }
+
+            const newTemp = (currentState.temp || 24) + delta;
+            if (newTemp < 18 || newTemp > 30) {
+                showToast('Temperature must be between 18°C - 30°C', 'error');
+                return;
+            }
+
+            sendCommand('temp', newTemp);
+        }
+
+        function setFanSpeed(speed) {
+            if (currentState.mode === 'Jet Mode') {
+                showToast('Fan speed is fixed in Jet Mode', 'error');
+                return;
+            }
+            sendCommand('fan_speed', speed);
+        }
+
+        function toggleSwing() {
+            sendCommand('swing', null);
+        }
+    </script>
+</body>
+</html>

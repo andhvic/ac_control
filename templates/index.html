@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AC Remote Control</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .remote-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .remote-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .remote-header h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .status-display {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .status-item {
+            margin: 5px 0;
+        }
+
+        .control-section {
+            margin-bottom: 25px;
+        }
+
+        .control-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #34495e;
+            font-size: 16px;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .control-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .control-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .control-btn.active {
+            background: #e74c3c;
+        }
+
+        .power-btn {
+            background: #e74c3c;
+            width: 100%;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .power-btn:hover {
+            background: #c0392b;
+        }
+
+        .power-btn.off {
+            background: #95a5a6;
+        }
+
+        .temp-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .temp-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .temp-btn:hover {
+            background: #229954;
+        }
+
+        .temp-display {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .swing-btn {
+            background: #f39c12;
+            width: 100%;
+        }
+
+        .swing-btn:hover {
+            background: #e67e22;
+        }
+
+        .message {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="remote-container">
+        <div class="remote-header">
+            <h1>🌡️ AC Remote Control</h1>
+        </div>
+
+        <div class="status-display" id="statusDisplay">
+            <div class="status-item">Power: <span id="powerStatus">OFF</span></div>
+            <div class="status-item">Mode: <span id="modeStatus">-</span></div>
+            <div class="status-item">Temperature: <span id="tempStatus">24°C</span></div>
+            <div class="status-item">Fan Speed: <span id="fanStatus">Medium</span></div>
+            <div class="status-item">Pending: <span id="pendingCount">0</span></div>
+        </div>
+
+        <!-- Power Control -->
+        <div class="control-section">
+            <button class="control-btn power-btn off" id="powerBtn" onclick="togglePower()">
+                POWER OFF
+            </button>
+        </div>
+
+        <!-- Mode Control -->
+        <div class="control-section" id="modeSection">
+            <div class="control-title">Mode</div>
+            <div class="button-group">
+                <button class="control-btn" onclick="setMode('Cooling')">Cooling</button>
+                <button class="control-btn" onclick="setMode('Dry')">Dry</button>
+                <button class="control-btn" onclick="setMode('Jet Mode')">Jet Mode</button>
+            </div>
+        </div>
+
+        <!-- Temperature Control -->
+        <div class="control-section" id="tempSection">
+            <div class="control-title">Temperature (Cooling Mode Only)</div>
+            <div class="temp-control">
+                <button class="temp-btn" onclick="changeTemp(-1)">-</button>
+                <div class="temp-display" id="tempDisplay">18°C</div>
+                <button class="temp-btn" onclick="changeTemp(1)">+</button>
+            </div>
+        </div>
+
+        <!-- Fan Speed Control -->
+        <div class="control-section" id="fanSection">
+            <div class="control-title">Fan Speed</div>
+            <div class="button-group">
+                <button class="control-btn" onclick="setFanSpeed('Low')">Low</button>
+                <button class="control-btn" onclick="setFanSpeed('Medium')">Medium</button>
+                <button class="control-btn" onclick="setFanSpeed('High')">High</button>
+                <button class="control-btn" onclick="setFanSpeed('Turbo')">Turbo</button>
+            </div>
+        </div>
+
+        <!-- Swing Control -->
+        <div class="control-section">
+            <button class="control-btn swing-btn" onclick="toggleSwing()">
+                🔄 Toggle Swing
+            </button>
+        </div>
+
+        <div class="message" id="messageDiv"></div>
+    </div>
+
+    <script>
+        let currentState = {
+            power: 'OFF',
+            mode: null,
+            temp: 24,
+            fan_speed: 'Medium',
+            jet_mode: 'OFF',
+            swing: 'OFF',
+            last_cooling_temp: 24,
+            last_cooling_fan: 'Medium'
+        };
+
+        // Initialize UI - fetch current state from server
+        document.addEventListener('DOMContentLoaded', async function() {
+            await fetchCurrentState();
+            updateUI();
+            updateStatus();
+        });
+
+        async function fetchCurrentState() {
+            try {
+                const response = await fetch('/status');
+                const data = await response.json();
+
+                if (data.current_state) {
+                    currentState = data.current_state;
+                    console.log('Initial state loaded:', currentState);
+                }
+            } catch (error) {
+                console.error('Failed to fetch initial state:', error);
+                showMessage('Failed to load AC state', 'error');
+            }
+        }
+
+        function showMessage(message, type = 'success') {
+            const messageDiv = document.getElementById('messageDiv');
+            messageDiv.textContent = message;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        async function sendCommand(type, value) {
+            try {
+                const response = await fetch('/control', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ type: type, value: value })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage(data.message || 'Command sent successfully!');
+                    if (data.current_state) {
+                        currentState = data.current_state;
+                        updateUI();
+                    }
+                    updateStatus();
+                } else {
+                    showMessage(data.error || 'Command failed', 'error');
+                }
+            } catch (error) {
+                showMessage('Network error: ' + error.message, 'error');
+            }
+        }
+
+        async function updateStatus() {
+            try {
+                const response = await fetch('/status');
+                const data = await response.json();
+
+                // Update current state from server
+                if (data.current_state) {
+                    currentState = data.current_state;
+                    updateUI();
+                }
+
+                document.getElementById('pendingCount').textContent = data.pending_commands;
+            } catch (error) {
+                console.error('Failed to update status:', error);
+            }
+        }
+
+        function updateUI() {
+            // Update status display
+            document.getElementById('powerStatus').textContent = currentState.power;
+            document.getElementById('modeStatus').textContent = currentState.mode || '-';
+
+            // Show temp dari state saat ini
+            const tempToShow = currentState.temp !== null ? currentState.temp :
+                              (currentState.last_cooling_temp || 24);
+            document.getElementById('tempStatus').textContent = tempToShow + '°C';
+            document.getElementById('tempDisplay').textContent = tempToShow + '°C';
+
+            document.getElementById('fanStatus').textContent = currentState.fan_speed || 'Medium';
+
+            // Update power button
+            const powerBtn = document.getElementById('powerBtn');
+            if (currentState.power === 'ON') {
+                powerBtn.textContent = 'POWER ON';
+                powerBtn.classList.remove('off');
+                powerBtn.classList.add('active');
+            } else {
+                powerBtn.textContent = 'POWER OFF';
+                powerBtn.classList.add('off');
+                powerBtn.classList.remove('active');
+            }
+
+            // Enable/disable sections based on power state
+            const sections = ['modeSection', 'tempSection', 'fanSection'];
+            sections.forEach(sectionId => {
+                const section = document.getElementById(sectionId);
+                if (currentState.power === 'OFF') {
+                    section.classList.add('disabled');
+                } else {
+                    section.classList.remove('disabled');
+                }
+            });
+
+            // Disable temperature control if not in cooling mode
+            const tempSection = document.getElementById('tempSection');
+            if (currentState.mode !== 'Cooling') {
+                tempSection.classList.add('disabled');
+            } else {
+                tempSection.classList.remove('disabled');
+            }
+
+            // Disable fan speed control in Jet Mode
+            const fanSection = document.getElementById('fanSection');
+            if (currentState.mode === 'Jet Mode') {
+                fanSection.classList.add('disabled');
+            } else {
+                fanSection.classList.remove('disabled');
+            }
+        }
+
+        function togglePower() {
+            const newPowerState = currentState.power === 'ON' ? 'OFF' : 'ON';
+            sendCommand('power', newPowerState);
+        }
+
+        function setMode(mode) {
+            if (currentState.power === 'OFF') {
+                showMessage('Please turn on the AC first', 'error');
+                return;
+            }
+            sendCommand('mode', mode);
+        }
+
+        function changeTemp(delta) {
+            if (currentState.mode !== 'Cooling') {
+                showMessage('Temperature can only be controlled in Cooling mode', 'error');
+                return;
+            }
+
+            const currentTemp = currentState.temp || 24;
+            const newTemp = currentTemp + delta;
+
+            if (newTemp >= 18 && newTemp <= 30) {
+                sendCommand('temp', newTemp);
+            } else {
+                showMessage('Temperature must be between 18°C and 30°C', 'error');
+            }
+        }
+
+        function setFanSpeed(speed) {
+            if (currentState.power === 'OFF') {
+                showMessage('Please turn on the AC first', 'error');
+                return;
+            }
+            if (currentState.mode === 'Jet Mode') {
+                showMessage('Fan speed cannot be controlled in Jet Mode', 'error');
+                return;
+            }
+            sendCommand('fan_speed', speed);
+        }
+
+        function toggleSwing() {
+            sendCommand('swing', 'toggle');
+        }
+
+        // Auto-update status every 5 seconds
+        setInterval(updateStatus, 5000);
+    </script>
+</body>
+</html>
